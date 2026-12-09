@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Base de Conhecimento — MBA</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273449;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 28px 20px 60px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 20px;
+      font-size: 0.85rem;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .dot.ok { background: var(--ok); }
+    .dot.warn { background: var(--warn); }
+    .dot.err { background: var(--err); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .search-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    input[type="text"], select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+    }
+    input[type="text"] { flex: 1; min-width: 240px; }
+    button {
+      background: var(--accent);
+      color: #082f49;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button.secondary:hover { background: var(--border); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      align-items: center;
+    }
+    .actions {
+      margin-left: auto;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .feedback {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .result-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .result-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .score {
+      color: var(--ok);
+      font-weight: 600;
+    }
+    .result-text {
+      white-space: pre-wrap;
+      font-size: 0.94rem;
+      color: var(--text);
+      margin: 0;
+    }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 12px;
+    }
+
+    .answer-card {
+      background: #0c192c;
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+      display: none;
+    }
+    .answer-card h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Base de Conhecimento do MBA</h1>
+        <p class="subtitle">Busca semântica local (Docker + Ollama + Qdrant)</p>
+      </div>
+      <button class="secondary" onclick="loadStatus()">Atualizar status</button>
+    </header>
+
+    <div class="status-bar" id="statusBar">
+      <span class="pill"><span class="dot" id="dotQdrant"></span> Qdrant: carregando...</span>
+      <span class="pill"><span class="dot" id="dotOllama"></span> Ollama: carregando...</span>
+      <span class="pill" id="pillCounts">Documentos: - | Chunks: -</span>
+    </div>
+
+    <div class="card">
+      <form id="searchForm" onsubmit="runSearch(event)">
+        <div class="search-row">
+          <input id="queryInput" type="text" placeholder="Ex.: o que é centralidade em um grafo?" required />
+          <button type="submit" id="btnSearch">Buscar</button>
+          <button type="button" id="btnAsk" onclick="runAsk()">Perguntar (IA)</button>
+        </div>
+        <div class="filters">
+          <select id="disciplineSelect">
+            <option value="">Todas as disciplinas</option>
+          </select>
+          <select id="typeSelect">
+            <option value="">PDFs e Transcrições</option>
+            <option value="pdf">Apenas PDFs</option>
+            <option value="transcript">Apenas Transcrições</option>
+          </select>
+          <select id="topKSelect">
+            <option value="5">Top 5</option>
+            <option value="10">Top 10</option>
+            <option value="15">Top 15</option>
+          </select>
+          <div class="actions">
+            <button type="button" class="secondary" id="btnIngest" onclick="runIngest(false)">Indexar novos arquivos</button>
+            <button type="button" class="secondary" id="btnReindex" onclick="runIngest(true)">Reindexar tudo</button>
+          </div>
+        </div>
+      </form>
+      <div class="feedback" id="feedback"></div>
+    </div>
+
+    <div id="answerBox" class="answer-card">
+      <h2 id="answerTitle">Resposta da IA</h2>
+      <p id="answerText" class="result-text"></p>
+    </div>
+
+    <div id="results">
+      <div class="empty">Digite uma pergunta acima para pesquisar nas suas notas de aula e PDFs.</div>
+    </div>
+  </div>
+
+  <script>
+    async function loadStatus() {
+      try {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+
+        const dotQdrant = document.getElementById('dotQdrant');
+        const qOk = Boolean(data.qdrant && data.qdrant.ok);
+        dotQdrant.className = 'dot ' + (qOk ? 'ok' : 'err');
+        dotQdrant.parentElement.lastChild.textContent = qOk ? ' Qdrant: online' : ' Qdrant: offline';
+
+        const dotOllama = document.getElementById('dotOllama');
+        const oOk = Boolean(data.embedder && data.embedder.ok);
+        const mOk = Boolean(data.embedder && data.embedder.model_available);
+        const modelName = (data.embedder && data.embedder.model) || '-';
+        dotOllama.className = 'dot ' + (oOk && mOk ? 'ok' : (oOk ? 'warn' : 'err'));
+        dotOllama.parentElement.lastChild.textContent =
+          oOk ? ` Ollama (${modelName}): ${mOk ? 'pronto' : 'baixando modelo'}` : ' Ollama: offline';
+
+        document.getElementById('pillCounts').textContent =
+          `Arquivos locais: ${data.local_files_count} | Indexados: ${data.indexed_files_count} | Chunks: ${data.indexed_chunks_count}`;
+
+        const select = document.getElementById('disciplineSelect');
+        const current = select.value;
+        select.innerHTML = '<option value="">Todas as disciplinas</option>';
+        for (const disc of (data.disciplines || [])) {
+          const opt = document.createElement('option');
+          opt.value = disc;
+          opt.textContent = disc;
+          select.appendChild(opt);
+        }
+        select.value = current;
+      } catch (err) {
+        document.getElementById('feedback').textContent = 'Erro ao carregar status: ' + err.message;
+      }
+    }
+
+    async function runIngest(force) {
+      const btn1 = document.getElementById('btnIngest');
+      const btn2 = document.getElementById('btnReindex');
+      const feedback = document.getElementById('feedback');
+      btn1.disabled = true;
+      btn2.disabled = true;
+      feedback.textContent = force ? 'Reindexando todos os arquivos...' : 'Indexando arquivos novos/alterados...';
+
+      try {
+        const res = await fetch('/api/ingest', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ force, prune: true })
+        });
+        const report = await res.json();
+        const errInfo = report.errors && report.errors.length ? ` | Erros: ${report.errors.join('; ')}` : '';
+        feedback.textContent =
+          `Ingestão concluída — processados: ${report.processed_files}, pulados: ${report.skipped_files}, ` +
+          `removidos: ${report.deleted_files}, chunks: ${report.total_chunks_upserted}${errInfo}`;
+        await loadStatus();
+      } catch (err) {
+        feedback.textContent = 'Erro na ingestão: ' + err.message;
+      } finally {
+        btn1.disabled = false;
+        btn2.disabled = false;
+      }
+    }
+
+    function renderResults(items, emptyMessage) {
+      const resultsDiv = document.getElementById('results');
+      if (!items || items.length === 0) {
+        resultsDiv.innerHTML = `<div class="empty">${emptyMessage}</div>`;
+        return;
+      }
+
+      resultsDiv.innerHTML = '';
+      for (const item of items) {
+        const card = document.createElement('div');
+        card.className = 'result-item';
+        const loc = item.page != null ? `pág. ${item.page}` : (item.timestamp ? `t=${item.timestamp}` : `chunk ${item.chunk_index}`);
+        const meta = document.createElement('div');
+        meta.className = 'result-meta';
+        meta.innerHTML = `<span></span><span class="score">score ${item.score.toFixed(4)}</span>`;
+        meta.firstChild.textContent = `${item.discipline} · ${item.filename} (${item.source_type}, ${loc})`;
+
+        const body = document.createElement('p');
+        body.className = 'result-text';
+        body.textContent = item.text;
+
+        card.appendChild(meta);
+        card.appendChild(body);
+        resultsDiv.appendChild(card);
+      }
+    }
+
+    async function runAsk() {
+      const query = document.getElementById('queryInput').value.trim();
+      if (!query) return;
+
+      const btnSearch = document.getElementById('btnSearch');
+      const btnAsk = document.getElementById('btnAsk');
+      const answerBox = document.getElementById('answerBox');
+      const feedback = document.getElementById('feedback');
+
+      btnSearch.disabled = true;
+      btnAsk.disabled = true;
+      answerBox.style.display = 'none';
+      feedback.textContent = 'Buscando trechos no Qdrant e gerando resposta com Qwen3.5...';
+
+      try {
+        const res = await fetch('/api/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            query,
+            top_k: Number(document.getElementById('topKSelect').value),
+            discipline: document.getElementById('disciplineSelect').value || null,
+            source_type: document.getElementById('typeSelect').value || null,
+            think: false
+          })
+        });
+        if (!res.ok) {
+          const errBody = await res.json().catch(() => ({}));
+          throw new Error(errBody.detail || `HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        document.getElementById('answerTitle').textContent = `Resposta (${data.model})`;
+        document.getElementById('answerText').textContent = data.answer;
+        answerBox.style.display = 'block';
+        renderResults(data.sources, 'Nenhuma fonte utilizada.');
+
+        const selectedDisc = document.getElementById('disciplineSelect').value;
+        const routeParts = [];
+        if (!selectedDisc && data.routed_discipline) {
+          routeParts.push(`Router: ${data.routed_discipline}`);
+        }
+        if (data.search_query && data.search_query !== query) {
+          routeParts.push(`Busca: "${data.search_query}"`);
+        }
+        const routeSuffix = routeParts.length ? ` · ${routeParts.join(' | ')}` : '';
+        feedback.textContent = `Resposta gerada com base em ${(data.sources || []).length} fonte(s)${routeSuffix}.`;
+      } catch (err) {
+        feedback.textContent = 'Erro no RAG: ' + err.message;
+      } finally {
+        btnSearch.disabled = false;
+        btnAsk.disabled = false;
+      }
+    }
+
+    async function runSearch(event) {
+      event.preventDefault();
+      const query = document.getElementById('queryInput').value.trim();
+      if (!query) return;
+
+      const btn = document.getElementById('btnSearch');
+      const btnAsk = document.getElementById('btnAsk');
+      const feedback = document.getElementById('feedback');
+      btn.disabled = true;
+      btnAsk.disabled = true;
+      document.getElementById('answerBox').style.display = 'none';
+      feedback.textContent = 'Gerando embedding e consultando Qdrant...';
+
+      try {
+        const res = await fetch('/api/search', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            query,
+            top_k: Number(document.getElementById('topKSelect').value),
+            discipline: document.getElementById('disciplineSelect').value || null,
+            source_type: document.getElementById('typeSelect').value || null
+          })
+        });
+        if (!res.ok) {
+          const errBody = await res.json().catch(() => ({}));
+          throw new Error(errBody.detail || `HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        feedback.textContent = `${data.count} resultado(s) encontrado(s).`;
+        renderResults(data.results, 'Nenhum trecho relevante encontrado para essa busca.');
+      } catch (err) {
+        feedback.textContent = 'Erro na busca: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btnAsk.disabled = false;
+      }
+    }
+
+    loadStatus();
+  </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+Aula 01 — Valuation e Fluxo de Caixa Descontado (DCF)
+Disciplina: Finanças Corporativas (MBA)
+
+Na aula de hoje revisamos os dois grandes métodos de avaliação de empresas: avaliação intrínseca por Fluxo de Caixa Descontado (DCF) e avaliação relativa por múltiplos de mercado, como EV/EBITDA e P/L.
+
+No método de Fluxo de Caixa Descontado, projetamos o Fluxo de Caixa Livre para a Firma (FCFF) ao longo de um horizonte explícito, normalmente de 5 a 10 anos, e adicionamos o valor terminal calculado pelo modelo de Gordon (perpetuidade) ou por múltiplo de saída.
+
+Para trazer esses fluxos futuros a valor presente, utilizamos como taxa de desconto o WACC (Weighted Average Cost of Capital), que representa o custo médio ponderado de capital da empresa. O WACC pondera o custo do capital próprio (Ke), estimado frequentemente via CAPM (taxa livre de risco mais beta multiplicado pelo prêmio de risco de mercado), e o custo da dívida líquido do benefício fiscal (Kd * (1 - T)), proporcionalmente à estrutura de capital alvo.
+
+Um erro comum em valuation é descontar o Fluxo de Caixa Livre para o Acionista (FCFE) pelo WACC: quando usamos FCFE, a taxa correta é o Ke, pois os fluxos já estão líquidos do serviço da dívida.
+
+Por fim, discutimos a análise de sensibilidade variando o WACC e a taxa de crescimento na perpetuidade (g), pois pequenas mudanças nessas duas premissas alteram significativamente o valor justo por ação.

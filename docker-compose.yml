@@ -1,0 +1,58 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.13.4
+    container_name: mba-qdrant
+    ports:
+      - "6333:6333"
+    volumes:
+      - ./storage/qdrant:/qdrant/storage
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: mba-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    restart: unless-stopped
+
+  ollama-init:
+    image: ollama/ollama:latest
+    container_name: mba-ollama-init
+    depends_on:
+      - ollama
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+    entrypoint:
+      - sh
+      - -c
+      - "until ollama list >/dev/null 2>&1; do echo 'Aguardando Ollama...'; sleep 2; done; ollama pull ${EMBEDDING_MODEL:-bge-m3}"
+    restart: "no"
+
+  app:
+    build: .
+    container_name: mba-kb-app
+    depends_on:
+      - qdrant
+      - ollama
+    ports:
+      - "8000:8000"
+    volumes:
+      - ${MBA_DATA_HOST_DIR:-./data/raw}:/app/data/raw:ro
+      - ./src:/app/src
+    environment:
+      - QDRANT_URL=http://qdrant:6333
+      - OLLAMA_URL=http://ollama:11434
+      - EMBEDDING_MODEL=${EMBEDDING_MODEL:-bge-m3}
+      - QDRANT_COLLECTION=${QDRANT_COLLECTION:-mba_notes}
+      - DATA_DIR=/app/data/raw
+      - CHUNK_SIZE=${CHUNK_SIZE:-900}
+      - CHUNK_OVERLAP=${CHUNK_OVERLAP:-150}
+      - EMBED_BATCH_SIZE=${EMBED_BATCH_SIZE:-16}
+      - LLM_MODEL=${LLM_MODEL:-qwen3.5:2b}
+      - IGNORE_DIRS=${IGNORE_DIRS:-}
+    restart: unless-stopped
+
+volumes:
+  ollama_models:

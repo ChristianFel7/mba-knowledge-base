@@ -1,0 +1,12 @@
+# Ambiente e caches
+.env
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Dados persistentes e notas privadas do MBA
+storage/
+data/raw/*
+!data/raw/exemplo-financas/
