@@ -4,6 +4,8 @@ Pipeline 100% open-source e local para ingestão, busca semântica e **RAG (Retr
 
 Para o mapeamento 1:1 com a arquitetura equivalente na AWS (S3 + Bedrock + Vector Store), veja [docs/architecture.md](docs/architecture.md).
 
+![Arquitetura RAG Local — Base de Conhecimento MBA](docs/arquitetura-linkedin.jpg)
+
 ## Arquitetura e Recursos
 
 - **Embeddings multilíngues (`bge-m3`, 1024 dimensões)** via Ollama, adequados para conteúdo em português com termos técnicos em inglês.
@@ -70,6 +72,8 @@ docker compose exec ollama ollama pull qwen3.5:2b
 - **Interface Web (Busca + Perguntar à IA + Ingestão)**: http://localhost:8000
 - **Documentação Interativa da API (Swagger)**: http://localhost:8000/docs
 - **Painel do Qdrant**: http://localhost:6333/dashboard
+
+![Interface Web — Busca Semântica e RAG Local](docs/Captura%20de%20tela%202026-12-09%20093937.png)
 
 ### 2. Via CLI dentro do container
 
