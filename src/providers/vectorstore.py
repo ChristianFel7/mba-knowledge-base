@@ -82,7 +82,12 @@ class QdrantVectorStore(VectorStoreProvider):
                 field_schema=PayloadSchemaType.KEYWORD,
             )
 
-    def upsert_chunks(self, chunks: list[TextChunk], vectors: list[list[float]]) -> None:
+    def upsert_chunks(
+        self,
+        chunks: list[TextChunk],
+        vectors: list[list[float]],
+        batch_size: int = 128,
+    ) -> None:
         if len(chunks) != len(vectors):
             raise ValueError("Quantidade de chunks e vetores deve ser idêntica.")
         if not chunks:
@@ -92,7 +97,12 @@ class QdrantVectorStore(VectorStoreProvider):
             PointStruct(id=chunk.chunk_id, vector=vector, payload=chunk.to_payload())
             for chunk, vector in zip(chunks, vectors)
         ]
-        self.client.upsert(collection_name=self.collection_name, points=points, wait=True)
+        for start in range(0, len(points), max(1, batch_size)):
+            self.client.upsert(
+                collection_name=self.collection_name,
+                points=points[start : start + max(1, batch_size)],
+                wait=True,
+            )
 
     def delete_by_source(self, source_path: str) -> None:
         if not self._collection_exists():

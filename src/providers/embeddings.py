@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 from abc import ABC, abstractmethod
 
 import httpx
@@ -57,6 +58,18 @@ class OllamaEmbeddingProvider(EmbeddingProvider):
                 raise RuntimeError(
                     f"Resposta inesperada do Ollama /api/embed: esperado {len(batch)} vetores."
                 )
+            for idx, vec in enumerate(embeddings):
+                if not isinstance(vec, list) or not all(
+                    isinstance(val, (int, float)) and math.isfinite(val) for val in vec
+                ):
+                    raise RuntimeError(
+                        f"Ollama retornou valores inválidos (NaN/Inf) no embedding {start + idx}."
+                    )
+                norm = math.sqrt(sum(val * val for val in vec))
+                if norm <= 1e-9:
+                    raise RuntimeError(
+                        f"Ollama retornou vetor nulo (norma {norm}) no embedding {start + idx}."
+                    )
             all_embeddings.extend(embeddings)
         return all_embeddings
 

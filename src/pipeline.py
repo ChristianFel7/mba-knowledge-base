@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -74,7 +75,7 @@ class KnowledgeBasePipeline:
         indexed = self.vectorstore.get_indexed_files()
         seen_sources: set[str] = set()
 
-        for file_path in files:
+        for idx, file_path in enumerate(files, start=1):
             source_path = _relative_source_path(file_path, self.settings.data_dir)
             seen_sources.add(source_path)
 
@@ -107,6 +108,11 @@ class KnowledgeBasePipeline:
                     report.skipped_files += 1
                     continue
 
+                print(
+                    f"[{idx}/{len(files)}] Indexando {source_path} ({len(chunks)} chunks)...",
+                    file=sys.stderr,
+                    flush=True,
+                )
                 vectors = self.embedder.embed([chunk.text for chunk in chunks])
                 self.vectorstore.ensure_collection(vector_size=len(vectors[0]))
 
